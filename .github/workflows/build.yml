@@ -1,0 +1,40 @@
+name: Build Filza-27
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Theos
+        uses: beerpiss/theos-action@v1
+
+      - name: Compile
+        run: |
+          cd Filza27Tweak
+          make -j4
+
+      - name: Collect build output
+        run: |
+          mkdir -p output
+          find Filza27Tweak/.theos \
+            -name "FilzaApplySandboxExt.dylib" \
+            -exec cp {} output/ \;
+          test -f output/FilzaApplySandboxExt.dylib
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Filza-27-Build
+          path: output/
+          if-no-files-found: error
